@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>코칭 실습 워크북 | 평생교육방법론 12주차</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:       #1D9E75;
+  --green-light: #E1F5EE;
+  --green-mid:   #0F6E56;
+  --green-dark:  #085041;
+  --blue:        #378ADD;
+  --blue-light:  #E6F1FB;
+  --coral:       #D85A30;
+  --coral-light: #FAECE7;
+  --amber:       #BA7517;
+  --amber-light: #FAEEDA;
+  --purple:      #534AB7;
+  --gray:        #5F5E5A;
+  --gray-light:  #F1EFE8;
+  --text:        #1a1a18;
+  --text-sub:    #5a5a56;
+  --text-hint:   #9a9a96;
+  --bg:          #fafaf8;
+  --surface:     #ffffff;
+  --border:      rgba(0,0,0,0.08);
+  --border-mid:  rgba(0,0,0,0.14);
+  --radius:      12px;
+  --radius-sm:   8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* PROGRESS */
+.progress-bar { height: 3px; background: var(--border); }
+.progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.4s ease; }
+
+/* HEADER */
+.app-header {
+  background: var(--green-dark);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header-inner {
+  max-width: 800px; margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex; align-items: center; gap: 1rem; height: 56px;
+}
+.header-title { font-size: 15px; font-weight: 500; color: #fff; flex: 1; }
+.header-sub   { font-size: 12px; color: rgba(255,255,255,0.6); }
+.timer-badge {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px; padding: 4px 14px;
+  font-size: 13px; color: #fff; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+  transition: background 0.2s;
+  font-variant-numeric: tabular-nums;
+}
+.timer-badge:hover   { background: rgba(255,255,255,0.25); }
+.timer-badge.running { background: var(--coral); border-color: var(--coral); }
+
+/* STEP NAV */
+.step-nav { background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.step-nav-inner {
+  max-width: 800px; margin: 0 auto;
+  padding: 0 1.25rem; display: flex;
+}
+.step-btn {
+  flex-shrink: 0; padding: 14px 18px;
+  font-size: 13px; font-family: inherit; font-weight: 400;
+  color: var(--text-hint); background: none; border: none;
+  border-bottom: 2.5px solid transparent; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center;
+  gap: 7px; white-space: nowrap;
+}
+.step-btn:hover { color: var(--text-sub); }
+.step-btn.active { color: var(--green); border-bottom-color: var(--green); font-weight: 500; }
+.step-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gray-light); font-size: 10px; font-weight: 700;
+  color: var(--text-hint); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.2s;
+}
+.step-btn.active .step-dot { background: var(--green); color: #fff; }
+.step-btn.done   .step-dot { background: var(--green-light); color: var(--green-mid); }
+
+/* MAIN */
+.main { max-width: 800px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+.panel { display: none; animation: fadeIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+/* SECTION HEAD */
+.section-head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.75rem; }
+.section-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.section-head h2 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.section-head p  { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
+.time-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--green-light); color: var(--green-mid);
+  border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 500; margin-top: 6px;
+}
+
+/* CARD */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem;
+}
+.card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+
+/* RATING TABLE */
+.rating-table { width: 100%; border-collapse: collapse; }
+.rating-table thead th {
+  font-size: 11.5px; font-weight: 500; color: var(--text-sub);
+  padding: 0 6px 10px; text-align: center;
+}
+.rating-table thead th:first-child { text-align: left; padding-left: 0; }
+.rating-table tbody tr { border-top: 1px solid var(--border); }
+.rating-table tbody td { padding: 11px 6px; font-size: 13.5px; color: var(--text); line-height: 1.5; }
+.rating-table tbody td:first-child { padding-left: 0; padding-right: 1rem; }
+.star {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--border-mid); background: none;
+  cursor: pointer; font-size: 13px; font-weight: 700;
+  color: var(--text-hint); transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  font-family: inherit;
+}
+.star:hover   { border-color: var(--green); color: var(--green); background: var(--green-light); }
+.star.selected { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* RESULT BAR */
+.result-bar-wrap { margin-bottom: 14px; }
+.result-bar-row   { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+.result-bar-track { height: 8px; background: var(--gray-light); border-radius: 4px; overflow: hidden; }
+.result-bar-fill  { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+/* TEXTAREA */
+.field-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; display: block; }
+.field-hint  { font-size: 11.5px; color: var(--text-hint); margin-bottom: 8px; display: block; }
+textarea {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border-mid); border-radius: var(--radius-sm);
+  padding: 12px; font-family: inherit; font-size: 14px;
+  color: var(--text); line-height: 1.7; resize: vertical;
+  transition: border-color 0.2s; min-height: 76px;
+}
+textarea:focus { outline: none; border-color: var(--green); }
+textarea::placeholder { color: var(--text-hint); }
+
+/* GROW GRID */
+.grow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+.grow-box {
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px; transition: border-color 0.2s;
+}
+.grow-box:focus-within { border-color: var(--green); }
+.grow-box.highlight { border-color: var(--green); background: var(--green-light); }
+.grow-letter { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1; margin-bottom: 2px; }
+.grow-name   { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.grow-sub    { font-size: 11px; color: var(--text-hint); margin-bottom: 10px; line-height: 1.4; }
+.grow-example { font-size: 11px; color: var(--text-hint); margin-top: 8px; font-style: italic; line-height: 1.5; }
+.grow-box textarea { min-height: 68px; font-size: 13px; }
+
+/* SCENARIO */
+.scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+.scenario-card {
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 14px; cursor: pointer; transition: all 0.2s; background: var(--surface);
+}
+.scenario-card:hover    { border-color: var(--green); transform: translateY(-1px); }
+.scenario-card.selected { border-color: var(--green); background: var(--green-light); }
+.scenario-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; margin-bottom: 8px;
+}
+.scenario-tag   { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+.scenario-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+.scenario-body  { font-size: 12px; color: var(--text-sub); line-height: 1.6; }
+
+/* SUMMARY BOX */
+.summary-box {
+  background: var(--green-light); border: 1.5px solid var(--green);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+}
+.summary-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-mid); margin-bottom: 8px; }
+.summary-box textarea { background: rgba(255,255,255,0.75); }
+
+/* PRIVATE NOTE */
+.private-note {
+  background: var(--amber-light); border: 1px solid #e8c87a;
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-size: 12px; color: var(--amber); margin-top: 1rem;
+}
+
+/* NAV */
+.nav-row { display: flex; gap: 10px; margin-top: 2rem; justify-content: flex-end; }
+.btn {
+  padding: 10px 24px; border-radius: 8px; font-family: inherit;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; border: none;
+}
+.btn-prev   { background: var(--surface); border: 1.5px solid var(--border-mid); color: var(--text-sub); }
+.btn-prev:hover { border-color: var(--text-sub); }
+.btn-next   { background: var(--green); color: #fff; }
+.btn-next:hover   { background: var(--green-mid); }
+.btn-finish { background: var(--green-dark); color: #fff; }
+.btn-finish:hover { background: #042C1E; }
+
+/* FINISH */
+.finish-screen { text-align: center; padding: 3rem 1rem; }
+.finish-icon { font-size: 56px; margin-bottom: 1rem; }
+.finish-screen h2 { font-size: 24px; font-weight: 700; margin-bottom: 0.75rem; }
+.finish-screen p  { font-size: 15px; color: var(--text-sub); line-height: 1.7; max-width: 420px; margin: 0 auto; }
+.will-display {
+  background: var(--green-light); border: 2px solid var(--green);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem;
+  margin: 1.5rem auto; max-width: 480px; text-align: left;
+}
+.will-label { font-size: 11px; font-weight: 700; color: var(--green-mid); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.will-text  { font-size: 16px; font-weight: 500; color: var(--text); line-height: 1.6; white-space: pre-wrap; }
+
+/* TIMER MODAL */
+.timer-modal {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none; align-items: center; justify-content: center;
+  z-index: 999;
+}
+.timer-modal.open { display: flex; }
+.timer-inner {
+  background: var(--surface); border-radius: 20px;
+  padding: 2rem; width: 320px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.timer-heading  { font-size: 14px; font-weight: 700; margin-bottom: 0.5rem; }
+.timer-label    { font-size: 13px; color: var(--text-hint); margin-bottom: 0.75rem; }
+.timer-display  {
+  font-family: 'DM Serif Display', serif; font-size: 64px;
+  color: var(--text); margin: 0.75rem 0; font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.timer-display.urgent { color: var(--coral); }
+.timer-done { font-size: 28px; font-weight: 700; color: var(--green); margin: 0.75rem 0; }
+.timer-presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.preset-btn {
+  padding: 6px 14px; border-radius: 20px;
+  border: 1.5px solid var(--border-mid); background: none;
+  font-family: inherit; font-size: 12px; color: var(--text-sub); cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn:hover         { border-color: var(--green); color: var(--green); }
+.preset-btn.preset-active { border-color: var(--green); background: var(--green-light); color: var(--green-mid); font-weight: 600; }
+.timer-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.tc-btn {
+  padding: 9px 18px; border-radius: 8px; border: none;
+  font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+}
+.tc-start  { background: var(--green);        color: #fff; }
+.tc-start:hover  { background: var(--green-mid); }
+.tc-stop   { background: var(--coral-light);   color: var(--coral); }
+.tc-stop:hover   { background: #f7c4b3; }
+.tc-reset  { background: var(--gray-light);    color: var(--gray); }
+.tc-reset:hover  { background: #e0ddd5; }
+.tc-close  { background: var(--gray-light);    color: var(--gray); }
+.tc-close:hover  { background: #e0ddd5; }
+
+@media (max-width: 560px) {
+  .grow-grid     { grid-template-columns: 1fr; }
+  .scenario-grid { grid-template-columns: 1fr; }
+  .header-sub    { display: none; }
+  .step-btn      { padding: 12px 10px; font-size: 12px; }
+  .rating-table tbody td { font-size: 12px; }
+  .star { width: 26px; height: 26px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div style="flex:1">
+      <div class="header-title">코칭 실습 워크북</div>
+      <div class="header-sub">평생교육방법론 12주차 · 청소년교육상담학과</div>
+    </div>
+    <button type="button" class="timer-badge" id="timerBadge" onclick="openTimer()">⏱ 타이머</button>
+  </div>
+</header>
+
+<nav class="step-nav">
+  <div class="step-nav-inner">
+    <button type="button" class="step-btn active" id="tab0" onclick="goTo(0)"><span class="step-dot">A</span>대화 습관 진단</button>
+    <button type="button" class="step-btn"        id="tab1" onclick="goTo(1)"><span class="step-dot">B</span>GROW 사례 코칭</button>
+    <button type="button" class="step-btn"        id="tab2" onclick="goTo(2)"><span class="step-dot">C</span>나의 GROW</button>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- ══ PANEL A ══ -->
+<div class="panel active" id="panel0">
+  <div class="section-head">
+    <div class="section-icon" style="background:var(--green-light)">🎧</div>
+    <div>
+      <h2>활동 A — 내 대화 습관 자가 진단</h2>
+      <p>평소 대화에서 나는 어떤 코칭 기술을 얼마나 쓰고 있나요?<br>각 문항을 1~5점으로 솔직하게 체크해보세요.</p>
+      <span class="time-chip">⏱ 개인 7분 → 소그룹 나눔 3분</span>
+    </div>
+  </div>
+
+  <!-- 경청 -->
+  <div class="card">
+    <div class="card-label" style="color:var(--green)">① 경청 기술</div>
+    <table class="rating-table">
+      <thead><tr><th>문항</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody>
+        <tr data-key="l1"><td>상대방 말을 끝까지 끊지 않고 듣는다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+        <tr data-key="l2"><td>말 속에 담긴 감정까지 파악하려 한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+        <tr data-key="l3"><td>고개 끄덕임·눈 맞춤 등 비언어 반응을 적극 사용한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 질문 -->
+  <div class="card">
+    <div class="card-label" style="color:var(--blue)">② 질문 기술</div>
+    <table class="rating-table">
+      <thead><tr><th>문항</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody>
+        <tr data-key="q1"><td>짧고 열린 질문을 주로 사용한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+        <tr data-key="q2"><td>답을 유도하지 않는 중립적 질문을 한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+        <tr data-key="q3"><td>"어떤 시도를 해봤나요?" 같은 성찰 질문을 던진다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 피드백 -->
+  <div class="card">
+    <div class="card-label" style="color:var(--coral)">③ 피드백 기술</div>
+    <table class="rating-table">
+      <thead><tr><th>문항</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody>
+        <tr data-key="f1"><td>칭찬과 인정을 구체적으로 표현한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+        <tr data-key="f2"><td>발전적 피드백을 행동 중심으로 전달한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+        <tr data-key="f3"><td>미래지향적으로, 가능성을 열어두고 이야기한다</td>
+          <td><button type="button" class="star" data-val="1">1</button></td>
+          <td><button type="button" class="star" data-val="2">2</button></td>
+          <td><button type="button" class="star" data-val="3">3</button></td>
+          <td><button type="button" class="star" data-val="4">4</button></td>
+          <td><button type="button" class="star" data-val="5">5</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 결과 카드 (9문항 완료 시 표시) -->
+  <div class="card" id="resultCard" style="display:none">
+    <div class="card-label" style="color:var(--purple)">📊 내 코칭 기술 프로파일</div>
+    <div id="resultBars"></div>
+    <div style="margin-top:1.25rem">
+      <label class="field-label">소그룹 나눔 — 내가 가장 약한 항목과 그 이유 한 마디</label>
+      <span class="field-hint">점수를 밝히지 않아도 됩니다. 항목과 이유만 나눠요.</span>
+      <textarea id="a_share" rows="3" placeholder="예) 성찰 질문이 약한 것 같아요. 대화할 때 해결책을 먼저 말하는 습관이 있어서요."></textarea>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button type="button" class="btn btn-next" onclick="goTo(1)">다음: GROW 사례 코칭 →</button>
+  </div>
+</div>
+
+<!-- ══ PANEL B ══ -->
+<div class="panel" id="panel1">
+  <div class="section-head">
+    <div class="section-icon" style="background:var(--blue-light)">🗂️</div>
+    <div>
+      <h2>활동 B — GROW 모델로 청소년 사례 코칭</h2>
+      <p>모둠에 배정된 시나리오를 선택하고, GROW 4단계로 코칭 흐름을 직접 설계해보세요.</p>
+      <span class="time-chip">⏱ 소그룹 작성 12분 → 전체 공유 3분</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" style="color:var(--blue)">📋 시나리오 선택 (모둠에 배정된 번호 클릭)</div>
+    <div class="scenario-grid">
+      <div class="scenario-card" data-sn="1" onclick="selectScenario(this,1)">
+        <div class="scenario-num" style="background:#E1F5EE;color:#0F6E56">1</div>
+        <span class="scenario-tag" style="background:#E1F5EE;color:#0F6E56">진로 미결정</span>
+        <div class="scenario-title">"뭘 해야 할지 모르겠어요"</div>
+        <div class="scenario-body">고2 민준이는 성적은 중상위권이지만 하고 싶은 것이 없다고 말합니다. 부모님은 안정적인 직업을 원하시고, 친구들은 이미 목표가 있어 보여 더 초조합니다.</div>
+      </div>
+      <div class="scenario-card" data-sn="2" onclick="selectScenario(this,2)">
+        <div class="scenario-num" style="background:#E6F1FB;color:#185FA5">2</div>
+        <span class="scenario-tag" style="background:#E6F1FB;color:#185FA5">학업 포기</span>
+        <div class="scenario-title">"공부해도 안 되는 것 같아요"</div>
+        <div class="scenario-body">중3 수현이는 시험 전날까지 열심히 했지만 결과가 기대 이하였습니다. "노력해도 소용없는 것 같아서 포기하려 한다"고 합니다.</div>
+      </div>
+      <div class="scenario-card" data-sn="3" onclick="selectScenario(this,3)">
+        <div class="scenario-num" style="background:#FAECE7;color:#993C1D">3</div>
+        <span class="scenario-tag" style="background:#FAECE7;color:#993C1D">대인관계</span>
+        <div class="scenario-title">"친구들이랑 어색해졌어요"</div>
+        <div class="scenario-body">고1 지아는 전학 후 새 반에서 잘 어울리지 못합니다. 말을 걸고 싶지만 "튀어 보일까 봐" 망설이고, 점심시간에 혼자 있는 날이 많아졌습니다.</div>
+      </div>
+      <div class="scenario-card" data-sn="4" onclick="selectScenario(this,4)">
+        <div class="scenario-num" style="background:#EEEDFE;color:#534AB7">4</div>
+        <span class="scenario-tag" style="background:#EEEDFE;color:#534AB7">자기관리</span>
+        <div class="scenario-title">"스마트폰을 못 끊겠어요"</div>
+        <div class="scenario-body">중2 준서는 스마트폰을 너무 많이 쓴다는 걸 압니다. 여러 번 줄이려 했지만 번번이 실패. "의지력이 없는 것 같다"며 자책합니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" style="color:var(--green)">🌱 GROW 4단계 코칭 흐름 설계</div>
+    <div class="grow-grid">
+      <div class="grow-box">
+        <div class="grow-letter" style="color:var(--green)">G</div>
+        <div class="grow-name">Goal — 목표 설정</div>
+        <div class="grow-sub">코치이가 이 대화에서 원하는 것은?</div>
+        <textarea id="b_g" rows="3" placeholder="코치이가 원하는 상태나 목표를 적어보세요"></textarea>
+        <div class="grow-example">💬 "오늘 이 대화에서 어떤 결과를 얻고 싶어?"</div>
+      </div>
+      <div class="grow-box">
+        <div class="grow-letter" style="color:var(--blue)">R</div>
+        <div class="grow-name">Reality — 현실 점검</div>
+        <div class="grow-sub">지금 현실과 장애물은?</div>
+        <textarea id="b_r" rows="3" placeholder="현재 상황, 시도해본 것, 막히는 지점을 적어보세요"></textarea>
+        <div class="grow-example">💬 "지금까지 어떤 시도를 해봤어?"</div>
+      </div>
+      <div class="grow-box">
+        <div class="grow-letter" style="color:var(--coral)">O</div>
+        <div class="grow-name">Options — 대안 탐색</div>
+        <div class="grow-sub">가능한 선택지들은?</div>
+        <textarea id="b_o" rows="3" placeholder="할 수 있는 방법을 3가지 이상 떠올려보세요"></textarea>
+        <div class="grow-example">💬 "할 수 있는 방법을 3가지만 떠올려봐."</div>
+      </div>
+      <div class="grow-box highlight">
+        <div class="grow-letter" style="color:var(--green-mid)">W</div>
+        <div class="grow-name">Will — 실행 의지</div>
+        <div class="grow-sub">실제로 할 첫 행동은?</div>
+        <textarea id="b_w" rows="3" placeholder="이번 주 안에 딱 한 가지 구체적으로 적어보세요"></textarea>
+        <div class="grow-example">💬 "이번 주 안에 딱 한 가지 한다면 뭐야?"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <div class="summary-label">⚡ 전체 공유용 — 우리 모둠의 가장 강력한 질문 한 가지</div>
+    <span class="field-hint" style="color:var(--green-mid);display:block;margin-bottom:8px">공유 시 이 질문 하나만 발표합니다.</span>
+    <textarea id="b_best" rows="2" placeholder='예) "네가 지금 가장 두려운 게 뭔지 말해줄 수 있어?"'></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button type="button" class="btn btn-prev" onclick="goTo(0)">← 이전</button>
+    <button type="button" class="btn btn-next" onclick="goTo(2)">다음: 나의 GROW →</button>
+  </div>
+</div>
+
+<!-- ══ PANEL C ══ -->
+<div class="panel" id="panel2">
+  <div class="section-head">
+    <div class="section-icon" style="background:var(--amber-light)">🌿</div>
+    <div>
+      <h2>활동 C — GROW로 내 고민 적용하기</h2>
+      <p>나 자신이 코치이가 되어봅니다. 소소한 고민도 괜찮아요.</p>
+      <span class="time-chip">⏱ 개인 10분 · 제출 없음 · 개인 보관</span>
+    </div>
+  </div>
+
+  <div class="private-note">
+    🔒 이 활동지는 제출하지 않습니다. 여러분만 보는 개인 기록입니다.
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <div class="card-label" style="color:var(--amber)">나의 고민</div>
+    <label class="field-label">지금 마음에 걸리는 것 하나 (진로·학업·습관·관계 등)</label>
+    <textarea id="c_worry" rows="2" placeholder="예) 졸업 후 진로가 막연해서 불안해요 / 매일 미루는 습관을 고치고 싶어요"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-label" style="color:var(--green)">🌱 GROW 4단계</div>
+    <div class="grow-grid">
+      <div class="grow-box">
+        <div class="grow-letter" style="color:var(--green)">G</div>
+        <div class="grow-name">Goal</div>
+        <div class="grow-sub">내가 진짜 원하는 상태</div>
+        <textarea id="c_g" rows="3" placeholder="이 고민이 해결됐을 때 어떤 모습이길 바라나요?"></textarea>
+      </div>
+      <div class="grow-box">
+        <div class="grow-letter" style="color:var(--blue)">R</div>
+        <div class="grow-name">Reality</div>
+        <div class="grow-sub">지금 현실과 걸림돌</div>
+        <textarea id="c_r" rows="3" placeholder="지금까지 어떤 시도를 해봤나요? 뭐가 막히나요?"></textarea>
+      </div>
+      <div class="grow-box">
+        <div class="grow-letter" style="color:var(--coral)">O</div>
+        <div class="grow-name">Options</div>
+        <div class="grow-sub">내가 할 수 있는 것들</div>
+        <textarea id="c_o" rows="3" placeholder="할 수 있는 방법을 3가지 이상 써보세요 (작은 것도 OK)"></textarea>
+      </div>
+      <div class="grow-box highlight">
+        <div class="grow-letter" style="color:var(--green-mid)">W</div>
+        <div class="grow-name">Will ✓</div>
+        <div class="grow-sub">이번 주 안에 딱 한 가지</div>
+        <textarea id="c_w" rows="3" placeholder="구체적으로: 언제, 무엇을 할 건가요?"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button type="button" class="btn btn-prev" onclick="goTo(1)">← 이전</button>
+    <button type="button" class="btn btn-finish" onclick="finish()">✅ 실습 완료</button>
+  </div>
+</div>
+
+<!-- ══ PANEL FINISH ══ -->
+<div class="panel" id="panel3">
+  <div class="finish-screen">
+    <div class="finish-icon">🌱</div>
+    <h2>실습 완료!</h2>
+    <p>오늘 경청·질문·피드백 기술을 점검하고,<br>GROW 모델을 직접 써봤습니다.</p>
+    <div class="will-display">
+      <div class="will-label">📌 내가 이번 주에 할 한 가지</div>
+      <div class="will-text" id="willFinalDisplay">—</div>
+    </div>
+    <p style="font-size:13px;color:var(--text-hint);margin-top:0.5rem">
+      2주 후 꺼내 확인해 보세요.<br>마무리 시간에 자원하시면 Will 항목만 공유해요.
+    </p>
+    <div style="margin-top:2rem">
+      <button type="button" class="btn btn-next" onclick="restart()">처음으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ══ TIMER MODAL ══ -->
+<div class="timer-modal" id="timerModal">
+  <div class="timer-inner">
+    <div class="timer-heading">⏱ 수업 타이머</div>
+    <div class="timer-label" id="timerLabel">활동 시간을 선택하세요</div>
+    <div id="timerDisplay" class="timer-display">00:00</div>
+    <div class="timer-presets" id="timerPresets">
+      <button type="button" class="preset-btn" onclick="setTimer(3)">3분</button>
+      <button type="button" class="preset-btn" onclick="setTimer(5)">5분</button>
+      <button type="button" class="preset-btn" onclick="setTimer(7)">7분</button>
+      <button type="button" class="preset-btn" onclick="setTimer(10)">10분</button>
+      <button type="button" class="preset-btn" onclick="setTimer(12)">12분</button>
+      <button type="button" class="preset-btn" onclick="setTimer(15)">15분</button>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="tc-btn tc-start" id="startBtn" onclick="startTimer()">시작</button>
+      <button type="button" class="tc-btn tc-stop"  onclick="stopTimer()">정지</button>
+      <button type="button" class="tc-btn tc-reset" onclick="resetTimer()">초기화</button>
+      <button type="button" class="tc-btn tc-close" onclick="closeTimer()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+var scores = {};
+var timerSec = 0, timerMax = 0;
+var timerInterval = null, timerRunning = false;
+var selectedMin = 0;
+var resultShown = false;
+
+/* ══════════════════════════════
+   NAVIGATION
+══════════════════════════════ */
+function goTo(n) {
+  // panels: 0,1,2,3  tabs: 0,1,2
+  var panels = document.querySelectorAll('.panel');
+  var tabs   = document.querySelectorAll('.step-btn');
+
+  panels.forEach(function(p, i) { p.classList.toggle('active', i === n); });
+
+  tabs.forEach(function(b, i) {
+    b.classList.remove('active', 'done');
+    if (i === n)    b.classList.add('active');
+    else if (i < n) b.classList.add('done');
+  });
+
+  var pct = n >= 3 ? 100 : Math.round(n / 3 * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  goTo(0);
+}
+
+/* ══════════════════════════════
+   STAR RATINGS  (event delegation)
+══════════════════════════════ */
+document.addEventListener('click', function(e) {
+  var btn = e.target;
+  if (!btn.classList.contains('star')) return;
+
+  var row = btn.closest('tr[data-key]');
+  if (!row) return;
+
+  var key = row.dataset.key;
+  var val = parseInt(btn.dataset.val, 10);
+
+  scores[key] = val;
+
+  // update visual for this row
+  row.querySelectorAll('.star').forEach(function(s) {
+    s.classList.toggle('selected', parseInt(s.dataset.val, 10) === val);
+  });
+
+  checkResults();
+});
+
+var ALL_KEYS = ['l1','l2','l3','q1','q2','q3','f1','f2','f3'];
+
+function checkResults() {
+  var filled = ALL_KEYS.filter(function(k) { return scores[k] > 0; });
+  if (filled.length === 9) showResults();
+}
+
+function showResults() {
+  var card = document.getElementById('resultCard');
+  card.style.display = 'block';
+
+  var cats = [
+    { label:'경청', keys:['l1','l2','l3'], color:'var(--green)' },
+    { label:'질문', keys:['q1','q2','q3'], color:'var(--blue)'  },
+    { label:'피드백', keys:['f1','f2','f3'], color:'var(--coral)' }
+  ];
+
+  var html = '';
+  cats.forEach(function(cat) {
+    var sum = cat.keys.reduce(function(s,k){ return s + (scores[k]||0); }, 0);
+    var avg = sum / 3;
+    var pct = Math.round(avg / 5 * 100);
+    html += '<div class="result-bar-wrap">'
+      + '<div class="result-bar-row">'
+      + '<span style="font-weight:500">' + cat.label + ' 기술</span>'
+      + '<span style="color:var(--text-sub)">' + avg.toFixed(1) + ' / 5.0</span>'
+      + '</div>'
+      + '<div class="result-bar-track">'
+      + '<div class="result-bar-fill" style="width:' + pct + '%;background:' + cat.color + '"></div>'
+      + '</div></div>';
+  });
+
+  document.getElementById('resultBars').innerHTML = html;
+
+  if (!resultShown) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    resultShown = true;
+  }
+}
+
+/* ══════════════════════════════
+   SCENARIO SELECT
+══════════════════════════════ */
+function selectScenario(el, n) {
+  document.querySelectorAll('.scenario-card').forEach(function(c) {
+    c.classList.toggle('selected', c === el);
+  });
+}
+
+/* ══════════════════════════════
+   FINISH
+══════════════════════════════ */
+function finish() {
+  var will = (document.getElementById('c_w').value || '').trim();
+  document.getElementById('willFinalDisplay').textContent = will || '(아직 작성 전)';
+  goTo(3);
+}
+
+/* ══════════════════════════════
+   TIMER
+══════════════════════════════ */
+function openTimer()  { document.getElementById('timerModal').classList.add('open'); }
+function closeTimer() { document.getElementById('timerModal').classList.remove('open'); }
+
+// close on backdrop click
+document.getElementById('timerModal').addEventListener('click', function(e) {
+  if (e.target === this) closeTimer();
+});
+
+function setTimer(min) {
+  stopTimer();
+  selectedMin = min;
+  timerMax = min * 60;
+  timerSec = timerMax;
+  document.getElementById('timerLabel').textContent = min + '분 타이머';
+  // highlight active preset
+  document.querySelectorAll('.preset-btn').forEach(function(b) {
+    b.classList.toggle('preset-active', b.textContent === min + '분');
+  });
+  renderTimerDisplay();
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  if (timerSec <= 0) { resetTimer(); }   // auto-reset if already done
+  timerRunning = true;
+  document.getElementById('timerBadge').classList.add('running');
+  document.getElementById('startBtn').disabled = true;
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick() {
+  timerSec--;
+  renderTimerDisplay();
+  if (timerSec <= 0) {
+    timerSec = 0;
+    stopTimer();
+    showTimerDone();
+  }
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerRunning = false;
+  var badge = document.getElementById('timerBadge');
+  badge.classList.remove('running');
+  var startBtn = document.getElementById('startBtn');
+  if (startBtn) startBtn.disabled = false;
+  updateBadgeText();
+}
+
+function resetTimer() {
+  stopTimer();
+  timerSec = timerMax;
+  // restore numeric display if it showed "완료"
+  document.getElementById('timerDisplay').className = 'timer-display';
+  renderTimerDisplay();
+}
+
+function showTimerDone() {
+  document.getElementById('timerDisplay').textContent = '⏰ 완료!';
+  document.getElementById('timerDisplay').className = 'timer-display urgent';
+  document.getElementById('timerBadge').textContent = '⏱ 타이머';
+}
+
+function renderTimerDisplay() {
+  var m = Math.floor(timerSec / 60);
+  var s = timerSec % 60;
+  var str = pad(m) + ':' + pad(s);
+  var disp = document.getElementById('timerDisplay');
+  disp.textContent = str;
+  disp.classList.toggle('urgent', timerSec <= 30 && timerSec > 0);
+  updateBadgeText();
+}
+
+function updateBadgeText() {
+  var badge = document.getElementById('timerBadge');
+  if (timerRunning && timerSec > 0) {
+    badge.textContent = '⏱ ' + pad(Math.floor(timerSec/60)) + ':' + pad(timerSec%60);
+  } else {
+    badge.textContent = '⏱ 타이머';
+  }
+}
+
+function pad(n) { return n < 10 ? '0' + n : String(n); }
+</script>
+</body>
+</html>
